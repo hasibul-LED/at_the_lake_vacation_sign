@@ -11,7 +11,6 @@
 body.dark{color-scheme:dark;--bg:#15171a;--panel:#1b1c1f;--ink:#f1f1f1;--mute:#ababab;--line:#3d3d3d;--acc:#e3284a;--stage:#0e0f11;--glow:#22242a;--stbg:#27292d;--btn:#3d3d3d;--vtop:#2c2f35;--vbot:#0e0f11}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Lato,system-ui,sans-serif;overflow-x:clip}
-h1{font:700 clamp(24px,3.2vw,32px)/1.1 Montserrat,system-ui,sans-serif;letter-spacing:-.3px;margin:0}
 h2,.btn,.seg button,.sb,.sv,.stl,.lb,#dims{font-family:Montserrat,system-ui,sans-serif}
 button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -19,7 +18,6 @@ button,input,select{font:inherit;color:inherit}
 </head>
 <body>
 <style>
-header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line)}
 .ht{display:flex;align-items:center;gap:12px}
 .pill{position:absolute;right:14px;top:12px;z-index:2;display:flex;border-radius:999px;overflow:hidden;border:1px solid #c4c4c4;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 .pill button{height:38px;padding:0 14px;border:0;display:flex;align-items:center;gap:6px;cursor:pointer;background:#d9d9d9;color:#595959;font:600 13px Montserrat,system-ui,sans-serif}
@@ -27,7 +25,6 @@ header{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-conte
 .pill button[aria-pressed=true]{background:#ffffff;color:#15171a}
 body.dark .pill{border-color:#5a5d63}body.dark .pill button+button{border-left-color:#5a5d63}
 body.dark .pill button{background:#4a4d52;color:#d0d0d0}body.dark .pill button[aria-pressed=true]{background:#0b0c0e;color:#ffffff}
-header p{margin:0;color:var(--mute);font-size:14px}
 body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}main{flex:1;display:grid;min-height:480px}
 #view{position:relative;background:radial-gradient(circle at 50% 40%,var(--glow) 40%,var(--stage));overflow:hidden;touch-action:pan-y}
 #view canvas{display:block;width:100%;height:100%}
@@ -68,10 +65,6 @@ input[type=checkbox]:focus-visible{outline:2px solid var(--acc);outline-offset:2
 .tg:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
 @media(max-width:640px){.vbar{gap:5px;width:calc(100% - 16px)}.tg{flex:1 1 0;flex-direction:column;justify-content:center;gap:6px;height:54px;padding:0 2px;border-radius:16px;font-size:11px}#dims{font-size:12px;padding:6px 8px}#dims b{font-size:13px}}
 </style>
-<header>
-<h1 id="ttl">At The Lake sign, exploded</h1>
-<p>Drag left or right to turn · Ctrl + scroll or pinch to zoom</p>
-</header>
 <main>
 <div id="view">
 <div id="labels"></div>
