@@ -76,9 +76,9 @@ function moduleParts(){
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>B.push(new THREE.CircleGeometry(0.005,10).rotateY(Math.PI/2).translate(0.4965,v*0.112,-0.03+u*0.073)));
   [o,-o].forEach(y=>{
    const lg=rr(THREE.Shape,0.112,0.086,0.012);lg.holes.push(new THREE.Path().absarc(0.015,0,0.0135,0,Math.PI*2,true));
-   C.push(new THREE.ExtrudeGeometry(lg,{depth:0.017,bevelEnabled:true,bevelThickness:0.0015,bevelSize:0.0015,bevelOffset:-0.0015,bevelSegments:1,curveSegments:8}).rotateY(Math.PI/2).translate(0.4755,y,-0.028));
+   C.push(new THREE.ExtrudeGeometry(lg,{depth:0.0229,bevelEnabled:true,bevelThickness:0.0015,bevelSize:0.0015,bevelOffset:-0.0015,bevelSegments:1,curveSegments:8}).rotateY(Math.PI/2).translate(0.4755,y,-0.028));
    const rg=new THREE.Shape().absarc(0.015,0,0.0205,0,Math.PI*2,false);rg.holes.push(new THREE.Path().absarc(0.015,0,0.0136,0,Math.PI*2,true)); /* machined seat round the hole */
-   G.push(side(rg,0.0012).translate(0.4938,y,-0.028));
+   G.push(side(rg,0.0012).translate(0.4989,y,-0.028));
    [1,-1].forEach(v=>A.push(new THREE.BoxGeometry(0.108,0.011,0.075).translate(0.437,y+v*0.049,-0.011))); /* ribs boxing in the lug */
    B.push(new THREE.CircleGeometry(0.0139,18).rotateY(Math.PI/2).translate(0.4835,y,-0.043)); /* the bore reads as a black hole */
   });
@@ -202,15 +202,16 @@ W.things = function (THREE, plate) {
   C.xParts().forEach(([l, m]) => add(l, m, four));
   C.portParts().forEach(([l, m]) => add(l, m, [[-0.5, -1.5]]));
 
-  /* M8 x 30: washer, 13 mm hex head and shank along +x from the head; the joint is at x = 0. The nut comes from the other side */
+  /* M8: washer, 13 mm hex head and shank along +x from the head; the joint is at x = 0, where the two lugs meet face to face.
+     The bolt screws into the second lug: no nut, only the tip shows on the far side */
   const cx = (r, len, x, n) => new THREE.CylinderGeometry(r * mm, r * mm, len * mm, n).rotateZ(Math.PI / 2).translate(x, 0, 0), out = 0.0262, w16 = 1.6 * mm;
   const threads = (r, x0, x1) => { const P = [], n = Math.round((x1 - x0) / (1.25 * mm)); for (let i = 0; i <= n * 2; i++) P.push(new THREE.Vector2((i % 2 ? r : r - 0.75) * mm, x0 + (x1 - x0) * i / (n * 2))); return new THREE.LatheGeometry(P, 14).rotateZ(-Math.PI / 2); };
+  const tipX = out + 2.6 * mm, tipG = () => new THREE.CylinderGeometry(3.2 * mm, 4.1 * mm, 0.8 * mm, 20).rotateZ(-Math.PI / 2).translate(tipX + 0.4 * mm, 0, 0);
   const headG = () => [cx(7.5, 4.7, -out - w16 - 2.35 * mm, 6), new THREE.CylinderGeometry(6.2 * mm, 7.5 * mm, 0.7 * mm, 6).rotateZ(Math.PI / 2).translate(-out - w16 - 5.05 * mm, 0, 0), cx(8, 1.6, -out - w16 / 2, 20)];
-  const nutG = () => [cx(7.5, 6.5, out + w16 + 3.25 * mm, 6), cx(8, 1.6, out + w16 / 2, 20)];
-  const shankG = () => [threads(4, -out - w16, -out - w16 + 30 * mm)];
+  const shankG = () => [threads(4.2, -out - w16, tipX), tipG()];
   const fixed = (l, turn) => l.map((g) => g.rotateZ(turn).translate(0, 0, -0.043));
   const up = [], lev = []; at.forEach(([x, y]) => [1, -1].forEach((k) => { if (x < 1.5) up.push([x + 0.5, y + k * 0.262]); if (y < 1.5) lev.push([x + k * 0.24, y + 0.5]); }));
-  [[up, 0], [lev, -Math.PI / 2]].forEach(([p, a]) => { add(fixed(headG(), a), steel, p); add(fixed(nutG(), a), steel, p); add(fixed([cx(4, 30, -out - w16 + 15 * mm, 8)], a), thread, p); });
+  [[up, 0], [lev, -Math.PI / 2]].forEach(([p, a]) => { add(fixed(headG(), a), steel, p); add(fixed([cx(4.2, (tipX + out + w16) / mm, (tipX - out - w16) / 2, 12), tipG()], a), thread, p); });
 
   const section = (side) => {
     const g = new THREE.Group(), s = new THREE.Group(); g.add(s); s.position.set(0, 2.004, 0.1305); /* origin: the bottom edge at the back of the cabinet */
@@ -224,7 +225,7 @@ W.things = function (THREE, plate) {
     else { const flip = ring(0.166, 0.245, 0.092, 0.155, 0.0042).rotateZ(Math.PI); seal.add(mesh(merge([flip], edge), gasketM)); } /* its mate: a bare metal gasket */
     s.add(glowing(seal)); g.userData.seal = seal; g.userData.body = s; return g; };
 
-  const m8 = () => { const g = new THREE.Group(), b = new THREE.Group(), n = new THREE.Group(); b.add(mesh(merge(headG(), [[0, 0]]), steel), mesh(merge(shankG(), [[0, 0]]), thread)); n.add(mesh(merge(nutG(), [[0, 0]]), steel)); g.add(b, n); g.userData = { b, n }; return glowing(g); };
+  const m8 = () => { const g = new THREE.Group(), b = new THREE.Group(); b.add(mesh(merge(headG(), [[0, 0]]), steel), mesh(merge(shankG(), [[0, 0]]), thread)); g.add(b); g.userData = { b }; return glowing(g); };
   /* M10 x 20, black, 17 mm head. Origin on the face it clamps; the head stands towards -z */
   const m10geo = merge([new THREE.CylinderGeometry(9.8 * mm, 9.8 * mm, 5.4 * mm, 6).rotateX(Math.PI / 2).translate(0, 0, -2.7 * mm), new THREE.CylinderGeometry(9.7 * mm, 8.2 * mm, 1 * mm, 6).rotateX(Math.PI / 2).translate(0, 0, -5.9 * mm)], [[0, 0]]);
   const m10shank = threads(5, 0, 20 * mm).rotateY(-Math.PI / 2);
@@ -346,8 +347,8 @@ W.film = function (THREE, plate, w, h) {
 
   /* when each thing happens */
   const t = T0, at = {};
-  at.m8 = M8.map((_, i) => i === F8 ? { in: t.bolt + 0.6, nut: t.bolt + 3.6, a: t.wrench + 1.5, b: t.wrench + 7.1 } : null);
-  { let k = 0; M8.forEach((_, i) => { if (i !== F8) { at.m8[i] = { in: t.bolts + 0.35 + k * 0.17, nut: t.bolts + 0.75 + k * 0.17, a: t.bolts + 2.5 + k * 0.72, b: t.bolts + 3.02 + k * 0.72, quick: 1 }; k++; } }); }
+  at.m8 = M8.map((_, i) => i === F8 ? { in: t.bolt + 0.6, turn: t.bolt + 3.6, a: t.wrench + 1.5, b: t.wrench + 7.1 } : null);
+  { let k = 0; M8.forEach((_, i) => { if (i !== F8) { at.m8[i] = { in: t.bolts + 0.35 + k * 0.17, turn: t.bolts + 1.84 + k * 0.17, a: t.bolts + 2.5 + k * 0.72, b: t.bolts + 3.02 + k * 0.72, quick: 1 }; k++; } }); }
   at.m8glow = t.bolts + 7.7;
   at.x = [t.xplate + 0.5, t.xall + 0.5, t.xall + 0.8];
   at.xb = X.map((_, i) => QUAD.map((_, k) => i === 0 ? { in: t.xdrill + 0.35 + k * 0.42, a: t.xdrill + 2.75 + k * 1.3, b: t.xdrill + 3.7 + k * 1.3 } : { in: t.xall + 1.75 + (i - 1) * 0.3 + k * 0.12, a: t.xall + 3.1 + ((i - 1) * 4 + k) * 0.52, b: t.xall + 3.46 + ((i - 1) * 4 + k) * 0.52, quick: 1 }));
@@ -391,7 +392,7 @@ W.film = function (THREE, plate, w, h) {
   }
   function kitLayout(T) { /* the parts, laid out on a mat in front of the sign */
     const on = T >= t.kit && T < t.edges; K.mat.visible = on; if (!on) return false; place(K.mat, 0, 0, -8); const drop = (o, x, z, i, rx, ry, rz, y) => { const p = seg(T, t.kit + 0.15 + i, t.kit + 0.75 + i), f = eo(p); o.visible = p > 0; place(o, x, 0.04 + y + (1 - f) * 0.55, -8 + z); o.rotation.set(rx, ry, rz, 'XYZ'); };
-    M8.forEach((o, i) => { drop(o, 2.2 - (i % 4) * 0.2, -0.62 + Math.floor(i / 4) * 0.26, i * 0.03, 0, PI / 2, 0, 8 * mm); o.userData.b.position.set(0, 0, 0); o.userData.n.position.set(0, 0, 0); o.userData.b.rotation.x = o.userData.n.rotation.x = 0.52; });
+    M8.forEach((o, i) => { drop(o, 2.2 - (i % 4) * 0.2, -0.62 + Math.floor(i / 4) * 0.26, i * 0.03, 0, PI / 2, 0, 8 * mm); o.userData.b.position.set(0, 0, 0); o.userData.b.rotation.x = 0.52; });
     X.forEach((o, i) => drop(o, 1.05 - i * 0.36, -0.5, 0.5 + i * 0.06, PI / 2, 0, 0, 0.012));
     L.forEach((o, i) => drop(o, 2.2 - (i % 6) * 0.54, 0.42 + Math.floor(i / 6) * 0.52, 0.9 + i * 0.04, 0, 0, 0, 0.19));
     [...XB.flat(), ...LB.flat()].forEach((o, i) => drop(o, -0.62 - (i % 9) * 0.115, -0.72 + Math.floor(i / 9) * 0.15, 1.3 + i * 0.012, -PI / 2, 0, 0, 7 * mm + 0.0));
@@ -399,10 +400,11 @@ W.film = function (THREE, plate, w, h) {
     return true;
   }
   function fasteners(T) {
-    M8.forEach((o, i) => { const q = at.m8[i], { b, n } = o.userData, k = q.quick ? 0.55 : 1; o.visible = T >= q.in; o.position.copy(o.userData.p); o.rotation.set(0, 0, 0);
+    M8.forEach((o, i) => { const q = at.m8[i], { b } = o.userData, k = q.quick ? 0.55 : 1; o.visible = T >= q.in; o.position.copy(o.userData.p); o.rotation.set(0, 0, 0);
       const come = eio(seg(T, q.in, q.in + 1.5 * k)), push = eio(seg(T, q.in + 1.5 * k, q.in + 2.7 * k)), slack = 5 * mm, tight = q.quick ? eio(seg(T, q.a + 0.06, q.b - 0.04)) : ratchet(T, q).p;
-      b.position.set(-0.078 * (1 - push) - slack * (1 - tight) * push, 0, -(1 - come) * 0.62); b.rotation.x = q.quick ? tight * PI * 2.5 : ratchet(T, q).turn;
-      const c2 = eio(seg(T, q.nut, q.nut + 1.3 * k)), s2 = eio(seg(T, q.nut + 1.3 * k, q.nut + 2.9 * k)); n.visible = T >= q.nut; n.position.set(0.055 * (1 - s2), 0, -(1 - c2) * 0.62); n.rotation.x = s2 * PI * 7;
+      /* through the first lug by hand, screwed into the second one, then tightened */
+      const s2 = eio(seg(T, q.turn, q.turn + (q.quick ? 0.55 : 2.6))), enter = 11.5 * mm;
+      b.position.set(-0.078 * (1 - push) - (lerp(enter, slack, s2)) * (1 - tight) * push, 0, -(1 - come) * 0.62); b.rotation.x = s2 * PI * 8 + (q.quick ? tight * PI * 2.5 : ratchet(T, q).turn);
       o.userData.glow(Math.max(i === F8 ? pulse(T, t.wrench + 7.75, 0.75) : 0, pulse(T, at.m8glow, 0.75)), T > t.bolts ? 0.014 : 0.004); });
     const m10 = (o, q) => { const k = q.quick ? 0.5 : 1; o.visible = T >= q.in; const come = eio(seg(T, q.in, q.in + 1.1 * k)), tight = q.quick ? eio(seg(T, q.a + 0.04, q.b - 0.03)) : eio(seg(T, q.a + 0.12, q.b - 0.1)), left = 11 * mm; o.position.copy(o.userData.p).add(V(0, 0, -(1 - come) * 0.7 - left * (1 - tight))); o.rotation.set(0, 0, come * PI * (q.quick ? 1 : 3) + tight * PI * 12); };
     X.forEach((o, i) => { const p = eio(seg(T, at.x[i], at.x[i] + 1.5)); o.visible = T >= at.x[i]; o.position.copy(o.userData.p).add(V((1 - p) * 0.35, (1 - p) * 0.16, -(1 - p) * 1.15)); o.rotation.set(0, (1 - p) * -0.5, (1 - p) * -0.9); const g = Math.max(i === 0 ? pulse(T, t.xplate + 2.3, 1.0) : 0, i === 0 ? pulse(T, t.xdrill + 7.95, 0.6) : 0, pulse(T, at.xglow, 0.75)); o.userData.glow(g, 0.006); XB[i].forEach((b, k) => { m10(b, at.xb[i][k]); b.userData.glow(Math.max(i === 0 ? pulse(T, t.xdrill + 7.95, 0.6) : 0, pulse(T, at.xglow, 0.75)), 0.004); }); });
@@ -464,7 +466,7 @@ W.film = function (THREE, plate, w, h) {
     camera(T, id); R.render(scene, cam);
   }
   /* where a point of the set is on screen */
-  const spot = { m8: () => P8.clone().add(V(-0.045 + M8[F8].userData.b.position.x, 0, 0)), nut: () => P8.clone().add(V(0.05, 0, 0)), wrench: () => K.wrench.localToWorld(V(0, 0, -95 * mm)), top: () => A.localToWorld(V(0, 4, 0)), drill: () => K.drill.localToWorld(V(0, 20 * mm, -140 * mm)), socket: () => K.drill.localToWorld(V(0, 10 * mm, -12 * mm)), x: () => PX.clone().add(V(0.06, 0.1, 0)), x2: () => X[1].userData.p.clone(), m10: () => XB[0][2].getWorldPosition(V(0, 0, 0)), l: () => L[0].getWorldPosition(V(0, 0, 0)).add(V(0, 0.03, -0.18)), lbolt: () => LB[0][1].getWorldPosition(V(0, 0, 0)),
+  const spot = { m8: () => P8.clone().add(V(-0.045 + M8[F8].userData.b.position.x, 0, 0)), tip: () => P8.clone().add(V(0.034 + Math.min(0, M8[F8].userData.b.position.x), 0, 0)), wrench: () => K.wrench.localToWorld(V(0, 0, -95 * mm)), top: () => A.localToWorld(V(0, 4, 0)), drill: () => K.drill.localToWorld(V(0, 20 * mm, -140 * mm)), socket: () => K.drill.localToWorld(V(0, 10 * mm, -12 * mm)), x: () => PX.clone().add(V(0.06, 0.1, 0)), x2: () => X[1].userData.p.clone(), m10: () => XB[0][2].getWorldPosition(V(0, 0, 0)), l: () => L[0].getWorldPosition(V(0, 0, 0)).add(V(0, 0.03, -0.18)), lbolt: () => LB[0][1].getWorldPosition(V(0, 0, 0)),
     a: () => A.localToWorld(V(-1, 3.1, 0)), b: () => B.localToWorld(V(1, 3.1, 0)), foot: () => A.localToWorld(V(-2, 0.02, 0)), face: () => A.localToWorld(V(-2, 2.6, 0.27)), rubber: () => A.localToWorld(V(2, 2.504, 0.06)), gasket: () => B.localToWorld(V(-2.0, 2.504, 0.06)), seam: () => V(0, 2.004 + 0.5, 0.0), crate: () => V(1.2, 4.6, -0.7), xyz: (x, y, z) => V(x, y, z) };
   const where = (name, ...a) => { const p = (typeof name === 'string' ? spot[name](...a) : V(...name)).project(cam); return [(p.x + 1) / 2 * w, (1 - p.y) / 2 * h]; };
   scene.traverse((o) => { const m = o.material; if (m && m.isMeshStandardMaterial) m.envMapIntensity = m.metalness > 0.5 ? 0.6 : 0.13; });
@@ -566,7 +568,7 @@ kit.scene('join', W.shot('join', {
 kit.scene('bolt', W.shot('bolt', {
   step: '5', title: 'Fit the M8 bolts', sub: 'Two on every module along the seam',
   tags: [{ name: 'M8 bolt', at: 'm8', xy: [1420, 640], t: [1.7, 3.6] },
-    { name: 'Washer and nut', at: 'nut', xy: [150, 640], t: [5.2, 7.6] }],
+    { name: 'Screws in, no nut', at: 'tip', xy: [150, 640], t: [5.2, 7.6] }],
 }));
 
 }
