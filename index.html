@@ -173,7 +173,9 @@ adMat.onBeforeCompile=sh=>{ /* the real face, from the product photo: 48 x 48 sq
 }
 /* the real cabinet module, modelled from product photos. Unit: one module side (12.6 in); front is +z.
    The back plate picture is the photographed plate, straightened. */
-const cast=new THREE.MeshStandardMaterial({color:0x050505,metalness:0,roughness:0.46}),
+const cast=new THREE.MeshStandardMaterial({color:0x050505,metalness:0,roughness:0.72}),
+ /* the drilled bolt lugs are a shade lighter than the cabinet, so they stand out from the dark channel behind them */
+ lugM=new THREE.MeshStandardMaterial({color:0x121315,metalness:0,roughness:0.62}),lugRing=new THREE.MeshStandardMaterial({color:0x44474b,metalness:0.2,roughness:0.5}),
  hole=new THREE.MeshStandardMaterial({color:0x010101,roughness:0.95}),
  tile=new THREE.MeshStandardMaterial({color:0x040405,metalness:0,roughness:0.5}),
  plateTex=new THREE.Texture(),plateM=new THREE.MeshStandardMaterial({map:plateTex,metalness:0,roughness:0.55});
@@ -200,7 +202,7 @@ function merge(list,copies){ /* many small geometries -> one, repeated at each [
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(r,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g;
 }
 function moduleParts(){
- const K=[],HO=[],T=[],F=0.135; /* half of the 3.4 in depth */
+ const K=[],HO=[],T=[],LG=[],LR=[],F=0.135; /* half of the 3.4 in depth */
  const bx=(w,h,z1,z0,x,y,to=K)=>to.push(new THREE.BoxGeometry(w,h,z1-z0).translate(x,y,(z1+z0)/2));
  const poly=(pts,z0,z1,holes,to=K,bev=0)=>{const s=new THREE.Shape(pts.map(a=>new THREE.Vector2(a[0],a[1])));(holes||[]).forEach(h=>s.holes.push(h));
   const g=new THREE.ExtrudeGeometry(s,{depth:z1-z0-2*bev,bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:1,curveSegments:10});g.translate(0,0,z0+bev);to.push(g);return g;};
@@ -208,7 +210,7 @@ function moduleParts(){
  const rr=(C,w,h,r)=>{const p=new C(),x=w/2,y=h/2;p.moveTo(-x+r,-y);p.lineTo(x-r,-y);p.absarc(x-r,-y+r,r,-Math.PI/2,0,false);p.lineTo(x,y-r);p.absarc(x-r,y-r,r,0,Math.PI/2,false);p.lineTo(-x+r,y);p.absarc(-x+r,y-r,r,Math.PI/2,Math.PI,false);p.lineTo(-x,-y+r);p.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5,false);return p;};
  /* LED tile, dark seal gap, base frame */
  bx(0.997,0.997,F-0.002,0.098,0,0,T);bx(0.985,0.985,0.0975,0.07,0,0,T);bx(1.0,1.0,0.07,0.058,0,0,HO);
- bx(0.9976,0.9976,0.058,0.026,0,0);
+ bx(1.0,1.0,0.058,0.026,0,0);
  [1,-1].forEach(a=>{bx(0.02,0.9,0.026,0.0,a*0.44,0);bx(0.9,0.02,0.026,0.0,0,a*0.44);});
  /* raised body whose corners flow into four hollow, thin-walled pockets with round screw bosses */
  const e=0.385,bc=0.4,br=0.045,deg=Math.PI/180,A=[0.4988,0.428],
@@ -231,7 +233,7 @@ function moduleParts(){
  });
  /* on each side: a cable duct with a framed opening, and two drilled lugs. Drawn for +x, then turned */
  for(let s=0;s<4;s++){
-  const A=[],B=[],q=s*Math.PI/2,o=s%2?0.24:0.262;
+  const A=[],B=[],C=[],G=[],q=s*Math.PI/2,o=s%2?0.24:0.262;
   const side=(shape,d)=>new THREE.ExtrudeGeometry(shape,{depth:d,bevelEnabled:false,curveSegments:4}).rotateY(Math.PI/2); /* shape x -> -z, y -> y */
   const fl=rr(THREE.Shape,0.166,0.245,0.012);fl.holes.push(rr(THREE.Path,0.092,0.155,0.01));
   A.push(side(fl,0.018).translate(0.478,0,-0.03));
@@ -241,14 +243,16 @@ function moduleParts(){
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>B.push(new THREE.CircleGeometry(0.005,10).rotateY(Math.PI/2).translate(0.4965,v*0.112,-0.03+u*0.073)));
   [o,-o].forEach(y=>{
    const lg=rr(THREE.Shape,0.112,0.086,0.012);lg.holes.push(new THREE.Path().absarc(0.015,0,0.0135,0,Math.PI*2,true));
-   A.push(side(lg,0.02).translate(0.474,y,-0.028));
+   C.push(new THREE.ExtrudeGeometry(lg,{depth:0.017,bevelEnabled:true,bevelThickness:0.0015,bevelSize:0.0015,bevelOffset:-0.0015,bevelSegments:1,curveSegments:8}).rotateY(Math.PI/2).translate(0.4755,y,-0.028));
+   const rg=new THREE.Shape().absarc(0.015,0,0.0205,0,Math.PI*2,false);rg.holes.push(new THREE.Path().absarc(0.015,0,0.0136,0,Math.PI*2,true)); /* machined seat round the hole */
+   G.push(side(rg,0.0012).translate(0.4938,y,-0.028));
    [1,-1].forEach(v=>A.push(new THREE.BoxGeometry(0.108,0.011,0.075).translate(0.437,y+v*0.049,-0.011))); /* ribs boxing in the lug */
-   B.push(new THREE.CircleGeometry(0.0135,14).rotateY(Math.PI/2).translate(0.4745,y,-0.043));
+   B.push(new THREE.CircleGeometry(0.0139,18).rotateY(Math.PI/2).translate(0.4835,y,-0.043)); /* the bore reads as a black hole */
   });
-  A.forEach(g=>K.push(g.rotateZ(q)));B.forEach(g=>HO.push(g.rotateZ(q)));
+  A.forEach(g=>K.push(g.rotateZ(q)));C.forEach(g=>LG.push(g.rotateZ(q)));G.forEach(g=>LR.push(g.rotateZ(q)));B.forEach(g=>HO.push(g.rotateZ(q)));
  }
  const pl=new THREE.PlaneGeometry(0.752,0.752).rotateY(Math.PI).translate(0,0,-0.1086);
- return [[K,cast],[HO,hole],[T,tile],[[pl],plateM]];
+ return [[K,cast],[LG,lugM],[LR,lugRing],[HO,hole],[T,tile],[[pl],plateM]];
 }
 /* M8 x 30 bolts joining neighbouring modules through their drilled lugs (1 mm = 1/320 of a module):
    8 mm shank, 13 mm hex head and nut, 16 mm washers. Seen from behind, heads are on the right on upright joints and on top on level ones */
@@ -300,6 +304,22 @@ function xParts(){ /* centred on the joint; back of the bosses is z=-0.129 */
  });
  return [[[g],xM],[B,x10M]];
 }
+/* cable ducts: where two modules meet the opening stays a through-tunnel with a gasket pressed between the flanges;
+   every opening left on the outside of the finished display is closed by a plate with four screws */
+const lidM=new THREE.MeshStandardMaterial({color:0x2b2e27,metalness:0.35,roughness:0.42}),gasketM=new THREE.MeshStandardMaterial({color:0x5c6056,metalness:0.4,roughness:0.4}),
+ zincM=new THREE.MeshStandardMaterial({color:0xc4c6c4,metalness:0.45,roughness:0.3});
+function ductRect(C,w,h,r){const p=new C(),x=w/2,y=h/2;p.moveTo(-x+r,-y);p.lineTo(x-r,-y);p.absarc(x-r,-y+r,r,-Math.PI/2,0,false);p.lineTo(x,y-r);p.absarc(x-r,y-r,r,0,Math.PI/2,false);p.lineTo(-x+r,y);p.absarc(-x+r,y-r,r,Math.PI/2,Math.PI,false);p.lineTo(-x,-y+r);p.absarc(-x+r,-y+r,r,Math.PI,Math.PI*1.5,false);return p;}
+function lidParts(q){ /* on the +x side of a module, then turned by q */
+ const out=(sh,d,x)=>new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:6}).rotateY(Math.PI/2).translate(x,0,-0.03);
+ const L=[out(ductRect(THREE.Shape,0.166,0.245,0.012),0.0042,0.4966)],Z=[],X=[];
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>{const y=v*0.112,z=-0.03+u*0.073;
+  Z.push(new THREE.CylinderGeometry(0.0068,0.0088,0.0016,16).rotateZ(-Math.PI/2).translate(0.5016,y,z));
+  [0.6,0.6+Math.PI/2].forEach(t=>X.push(new THREE.PlaneGeometry(0.0085,0.0017).rotateZ(t).rotateY(Math.PI/2).translate(0.50246,y,z))); /* cross slot */
+ });
+ return [[L,lidM],[Z,zincM],[X,hole]].map(([l,m])=>[l.map(g=>g.rotateZ(q)),m]);
+}
+function gasketPart(q){const f=ductRect(THREE.Shape,0.166,0.245,0.012);f.holes.push(ductRect(THREE.Path,0.092,0.155,0.01));
+ return [new THREE.ExtrudeGeometry(f,{depth:0.0076,bevelEnabled:false,curveSegments:6}).rotateY(Math.PI/2).translate(-0.0038,0,-0.03).rotateZ(q)];}
 let modCache=null;
 /* L brackets along the top and bottom of a display, one for every two modules on the joint between them (an odd last module gets
    its own). The leg is held by two M10 bolts in the module's round bosses; the drilled tab reaches back and rests on the inner frame */
@@ -329,6 +349,10 @@ function ledPanel(q,W,H,D){ /* a full display: S.w x S.h modules with the pictur
  if(!modCache){const at=[];for(let i=0;i<S.w;i++)for(let j=0;j<S.h;j++)at.push([i-(S.w-1)/2,j-(S.h-1)/2]);
   modCache=moduleParts().map(([l,m])=>[merge(l,at).scale(MOD,MOD,MOD),m]);
   const ox=(S.w-1)/2,oy=(S.h-1)/2,up=[],lev=[];
+  [[p=>p[0]===ox,0],[p=>p[1]===oy,1],[p=>p[0]===-ox,2],[p=>p[1]===-oy,3]].forEach(([edge,k])=>
+   lidParts(k*Math.PI/2).forEach(([l,m])=>modCache.push([merge(l,at.filter(edge)).scale(MOD,MOD,MOD),m])));
+  modCache.push([merge(gasketPart(0),at.filter(p=>p[0]<ox).map(p=>[p[0]+0.5,p[1]])).scale(MOD,MOD,MOD),gasketM]);
+  modCache.push([merge(gasketPart(Math.PI/2),at.filter(p=>p[1]<oy).map(p=>[p[0],p[1]+0.5])).scale(MOD,MOD,MOD),gasketM]);
   const four=[];for(let i=0;i<S.w-1;i++)for(let j=0;j<S.h-1;j++)four.push([i-ox+0.5,j-oy+0.5]);
   xParts().forEach(([l,m])=>modCache.push([merge(l,four).scale(MOD,MOD,MOD),m]));
   for(let i=0;i<S.w;i++)for(let j=0;j<S.h;j++)[1,-1].forEach(k=>{
