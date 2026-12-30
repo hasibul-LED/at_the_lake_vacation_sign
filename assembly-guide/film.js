@@ -188,9 +188,9 @@ W.things = function (THREE, plate) {
     return g; };
 
   /* one shipped section: 4 x 4 modules, modules bolted and wired at the factory. side: which edge is the open seam (+1 or -1) */
-  const led = tex(1024, 1024, (x, w, h) => { x.fillStyle = '#0b0c0d'; x.fillRect(0, 0, w, h); const n = 32, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = '#080909'; x.fillRect(i * s, j * s + s * 0.06, s, s * 0.1); x.fillStyle = '#2c2c2a'; x.fillRect(i * s + s * 0.31, j * s + s * 0.34, s * 0.38, s * 0.38); x.fillStyle = '#3b3b38'; x.fillRect(i * s + s * 0.37, j * s + s * 0.4, s * 0.26, s * 0.26); } });
-  led.wrapS = led.wrapT = THREE.RepeatWrapping; led.repeat.set(6, 6);
-  const seamTex = tex(512, 512, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(0,0,0,.95)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { const p = i * w / 4; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, h); x.moveTo(0, p); x.lineTo(w, p); x.stroke(); } });
+  const led = tex(1024, 1024, (x, w, h) => { x.fillStyle = '#0b0c0d'; x.fillRect(0, 0, w, h); const n = 32, s = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = '#080909'; x.fillRect(i * s, j * s + s * 0.06, s, s * 0.1); x.fillStyle = '#767671'; x.fillRect(i * s + s * 0.31, j * s + s * 0.34, s * 0.38, s * 0.38); x.fillStyle = '#94948e'; x.fillRect(i * s + s * 0.37, j * s + s * 0.4, s * 0.26, s * 0.26); } });
+  led.wrapS = led.wrapT = THREE.RepeatWrapping; led.repeat.set(5, 5); led.anisotropy = 16; /* 32 LEDs x 5 over 4 modules: P8, 40 x 40 LEDs a module */
+  const seamTex = tex(512, 512, (x, w, h) => { x.clearRect(0, 0, w, h); x.strokeStyle = 'rgba(0,0,0,.19)'; x.lineWidth = 2; for (let i = 0; i <= 4; i++) { const p = i * w / 4; x.beginPath(); x.moveTo(p, 0); x.lineTo(p, h); x.moveTo(0, p); x.lineTo(w, p); x.stroke(); } });
   const ledM = std(0xffffff, 0.05, 0.5, { map: led }), seamM = new THREE.MeshBasicMaterial({ map: seamTex, transparent: true, polygonOffset: true, polygonOffsetFactor: -2 });
   const at = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) at.push([i - 1.5, j - 1.5]);
   const shared = [], add = (l, m, p) => shared.push([merge(l, p), m]);
@@ -217,7 +217,7 @@ W.things = function (THREE, plate) {
     const g = new THREE.Group(), s = new THREE.Group(); g.add(s); s.position.set(0, 2.004, 0.1305); /* origin: the bottom edge at the back of the cabinet */
     shared.forEach(([geo, m]) => s.add(mesh(geo, m, m === mats.cast || m === mats.tile || m === mats.lidM)));
     C.lidParts(side > 0 ? Math.PI : 0).forEach(([l, m]) => s.add(mesh(merge(l, at.filter((p) => p[0] === -side * 1.5)), m, false)));
-    const f = mesh(new THREE.PlaneGeometry(3.99, 3.99), ledM, false); f.position.z = 0.1355; s.add(f);
+    const f = mesh(new THREE.PlaneGeometry(4, 4), ledM, false); f.position.z = 0.1355; s.add(f);
     const f2 = mesh(new THREE.PlaneGeometry(4, 4), seamM, false); f2.position.z = 0.1358; s.add(f2);
     const edge = at.filter((p) => p[0] === side * 1.5), ring = (w, h, w2, h2, d) => { const r = rect(w, h, 0.012); r.holes.push(ductRect(THREE.Path, w2, h2, 0.01)); return new THREE.ExtrudeGeometry(r, { depth: d, bevelEnabled: false, curveSegments: 6 }).rotateY(Math.PI / 2).translate(0.5, 0, -0.03); };
     const seal = new THREE.Group();
