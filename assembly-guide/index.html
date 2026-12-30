@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4x8 LED sign assembly guide</title>
+<meta name="description" content="A 3D film of a 4 x 8 ft LED sign going together, from unboxing to the last L bracket.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+#film { --ground:#D5D8DA; --main:#14181D; --second:#FFFFFF; --accent:#FFC414; --quiet:#B4BCC5; --rail:#3A424B; color:var(--second); font-family:Montserrat, system-ui, sans-serif }
+.ground { position:absolute; inset:0; background:var(--ground) }
+.film { position:absolute; left:0; top:0; width:100%; height:100% }
+.words { position:absolute; margin:0; display:flex; flex-direction:column; gap:6px } .words > * { margin:0 }
+#film * { box-sizing:border-box } #film p, #film h2 { margin:0 }
+.step { left:50%; top:48px; flex-direction:row; align-items:center; gap:18px; padding:9px 30px 9px 9px; border-radius:16px; color:var(--main); background:color-mix(in srgb, var(--second) 80%, transparent); box-shadow:0 6px 22px color-mix(in srgb, var(--main) 14%, transparent) }
+.step.low { top:auto; bottom:52px }
+.num { flex:none; min-width:54px; height:54px; padding:0 10px; border-radius:10px; display:flex; align-items:center; justify-content:center; background:var(--accent); color:var(--main); font-size:32px; font-weight:800 }
+.line { font-size:36px; line-height:1.15; font-weight:700; letter-spacing:-0.01em; white-space:nowrap }
+.sub { font-size:30px; line-height:1.15; font-weight:500; color:color-mix(in srgb, var(--main) 88%, var(--second)); white-space:nowrap }
+.tag { padding:7px 18px 8px; border-radius:12px; color:var(--main); background:color-mix(in srgb, var(--second) 84%, transparent); width:max-content; box-shadow:0 5px 18px color-mix(in srgb, var(--main) 16%, transparent) }
+.name { font-size:34px; line-height:1.15; font-weight:700; letter-spacing:-0.005em; white-space:nowrap }
+.lead { fill:none; stroke:var(--accent); stroke-width:4; stroke-linejoin:round; stroke-linecap:round }
+.dot { fill:var(--accent); stroke:var(--main); stroke-width:3 }
+.ring { fill:none; stroke:var(--accent); stroke-width:5 }
+.tick { position:absolute; right:-20px; top:-20px; width:46px; height:46px; border-radius:50%; background:var(--accent) } .tick svg { width:100%; height:100% } .tick path { fill:none; stroke:var(--main); stroke-width:5; stroke-linecap:round; stroke-linejoin:round }
+
+.film { height:auto; aspect-ratio:3/2 }
+.scene, .marks { position:absolute; inset:0 } .scene[hidden] { display:none } .marks { width:100%; height:100%; pointer-events:none } .scene .ground { display:none }
+html, body { margin:0; height:100%; background:#d5d8da; font-family:Montserrat, system-ui, sans-serif; color:#14181d; overflow:hidden }
+#app { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center }
+#frame { position:relative; overflow:hidden; background:#d5d8da; cursor:pointer }
+#film { position:absolute; left:0; top:0; width:1920px; height:1280px; transform-origin:0 0 }
+#cover { position:absolute; inset:0; display:grid; place-items:center; border:0; background:transparent; cursor:pointer; padding:0; font:inherit; color:inherit }
+#cover span { display:grid; place-items:center; width:88px; height:88px; border-radius:50%; background:#ffc414; box-shadow:0 12px 34px rgba(20,24,29,.3) } #cover svg { width:36px; height:36px; margin-left:5px }
+#cover em { font-style:normal; font-weight:600; font-size:16px; padding:10px 18px; border-radius:10px; background:rgba(255,255,255,.86) }
+#bar { flex:none; box-sizing:border-box; height:56px; display:flex; align-items:center; gap:6px; padding:0 10px; background:#14181d; color:#fff }
+#bar button { flex:none; min-width:40px; height:40px; padding:0 8px; border:0; border-radius:8px; background:none; color:#fff; font:600 14px Montserrat, system-ui, sans-serif; cursor:pointer; display:grid; place-items:center } #bar button:hover { background:#2a3038 } #bar button[aria-pressed=false] { color:#8b949e } #bar svg { width:20px; height:20px }
+#time { flex:none; font:500 14px Montserrat, system-ui, sans-serif; font-variant-numeric:tabular-nums; padding:0 6px; white-space:nowrap }
+#track { position:relative; flex:1; min-width:60px; height:40px; display:flex; align-items:center } #cuts { position:absolute; left:0; right:0; height:6px; display:flex; gap:2px; pointer-events:none } #cuts i { background:#434b55; border-radius:2px; position:relative; overflow:hidden } #cuts i::after { content:""; position:absolute; inset:0; background:#ffc414; transform-origin:0 0; transform:scaleX(var(--p, 0)) }
+#seek { position:relative; -webkit-appearance:none; appearance:none; width:100%; height:40px; margin:0; background:none; cursor:pointer } #seek::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:#fff } #seek::-moz-range-thumb { width:16px; height:16px; border:0; border-radius:50%; background:#fff } #seek::-moz-range-track { background:none }
+button:focus-visible, #seek:focus-visible { outline:2px solid #ffc414; outline-offset:2px }
+[hidden] { display:none !important }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+@media (max-width:560px) { #time b { display:none } #cover span { width:64px; height:64px } #cover svg { width:26px; height:26px } }
+</style>
+</head>
+<body>
+<main id="app">
+<div id="frame"><div id="film"></div><button id="cover" type="button" aria-label="Play the assembly guide" disabled><em>Loading the 3D model</em></button></div>
+<div id="bar">
+<button id="pp" type="button" aria-label="Play"></button><span id="time">0:00<b> / 2:24</b></span>
+<div id="track"><div id="cuts"></div><input id="seek" type="range" min="0" max="144" step="0.05" value="0" aria-label="Position"></div>
+<button id="lab" type="button" aria-pressed="true">Text</button><button id="mute" type="button" aria-label="Mute"></button><button id="full" type="button" aria-label="Full screen"></button>
+</div>
+<section class="sr"><h1>4 x 8 ft LED sign assembly guide</h1><ol><li>Keep the crate upright. Never lay it flat.</li><li>Take the front off, tilt each section back on its cabinet and ease it down.</li><li>Stand each section up, leaning on the cabinet, never on the LED face.</li><li>Lay out the hardware: 8 M8 bolts, 3 X brackets, 12 L brackets and 36 M10 bolts, a 13 / 14 mm ratcheting wrench and a drill with a 17 mm socket.</li><li>Check the rubber seal on section A and the metal gasket on section B, then slide B against A until they seat.</li><li>Fit two M8 bolts on every module along the seam and tighten them with the ratcheting wrench.</li><li>Set an X bracket where four module corners meet along the seam and drive four M10 bolts, corner to corner.</li><li>Set an L bracket every two modules round the edge with two M10 bolts each.</li></ol></section>
+</main>
+<audio id="snd"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="film.js"></script>
+<script>
+const $ = (i) => document.getElementById(i), svg = (d) => '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="' + d + '"/></svg>', I = { play: 'M7 4.5v15l12.5-7.5z', pause: 'M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z', on: 'M4 9v6h4l5 4.5v-15L8 9zM15.5 8.2v7.6a4.3 4.3 0 0 0 0-7.6z', off: 'M4 9v6h4l5 4.5v-15L8 9zM16 9.4l1.3-1.3 2 2 2-2 1.3 1.3-2 2 2 2-1.3 1.3-2-2-2 2-1.3-1.3 2-2z', full: 'M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z' };
+const snd = $('snd'), END = FILM.scenes.reduce((a, s) => a + s.dur, 0); let t = 0, on = false, last = 0, started = false, ready = false;
+const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+$('cuts').innerHTML = FILM.scenes.map((s) => '<i style="flex:' + s.dur + '"></i>').join(''); $('full').innerHTML = svg(I.full);
+function fit() { const w = innerWidth, h = innerHeight - 56, k = Math.min(w / 1920, h / 1280), W2 = Math.floor(1920 * k); $('frame').style.width = W2 + 'px'; $('frame').style.height = Math.floor(1280 * k) + 'px'; $('film').style.transform = 'scale(' + k + ')'; $('bar').style.width = Math.max(W2, Math.min(w, 360)) + 'px'; }
+function icons() { $('pp').innerHTML = svg(on ? I.pause : I.play); $('pp').setAttribute('aria-label', on ? 'Pause' : 'Play'); $('mute').innerHTML = svg(snd.muted ? I.off : I.on); $('mute').setAttribute('aria-label', snd.muted ? 'Unmute' : 'Mute'); }
+function draw() { if (!ready) return; const s = W.play.show(Math.min(t, END - 0.001)); $('seek').value = t; $('seek').setAttribute('aria-valuetext', fmt(t) + ', ' + s.name); $('time').firstChild.data = fmt(t); [...$('cuts').children].forEach((e, i) => { const q = FILM.scenes[i]; e.style.setProperty('--p', Math.min(1, Math.max(0, (t - q.at) / q.dur))); }); }
+/* the sound leads; where it cannot play, the clock does */
+function tick(now) { if (!on) return; const dt = Math.min(0.25, (now - last) / 1000); last = now; t += dt; if (!snd.paused && !snd.ended && snd.readyState > 2) { const d = snd.currentTime - t; t = Math.abs(d) > 0.12 ? snd.currentTime : t + d * 0.1; } if (t >= END) { t = END; stop(); } draw(); if (on) requestAnimationFrame(tick); }
+function go() { if (!ready || on) return; if (t >= END - 0.05) t = 0; on = true; started = true; $('cover').hidden = true; snd.currentTime = t; snd.play().catch(() => {}); last = performance.now(); icons(); requestAnimationFrame(tick); }
+function stop() { on = false; snd.pause(); icons(); }
+const flip = () => (on ? stop() : go());
+$('cover').onclick = (e) => { e.stopPropagation(); go(); }; $('frame').onclick = flip; $('pp').onclick = flip;
+const jump = (v) => { t = Math.min(END, Math.max(0, v)); snd.currentTime = Math.min(t, END - 0.01); if (t > 0) $('cover').hidden = true; draw(); };
+$('seek').oninput = () => jump(+$('seek').value); $('mute').onclick = () => { snd.muted = !snd.muted; icons(); };
+$('lab').onclick = () => { const v = $('lab').getAttribute('aria-pressed') !== 'true'; $('lab').setAttribute('aria-pressed', v); W.play.opts.place = v ? 'Bottom' : 'Off'; W.play.opts.names = v; draw(); };
+$('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $('app').requestFullscreen?.()); if (!document.fullscreenEnabled) $('full').hidden = true, $('full').style.display = 'none';
+addEventListener('keydown', (e) => { if (e.target.id === 'seek' && e.key.startsWith('Arrow')) return; if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); flip(); } if (e.key === 'ArrowRight') jump(t + 5); if (e.key === 'ArrowLeft') jump(t - 5); });
+addEventListener('resize', fit); document.addEventListener('visibilitychange', () => { if (document.hidden && on) stop(); });
+fit(); icons();
+/* the sound is fetched whole, so the timeline can jump anywhere in it */
+const sound = fetch('sound.mp3').then((r) => { if (!r.ok) throw new Error('sound ' + r.status); return r.blob(); }).then((b) => { snd.src = URL.createObjectURL(b); }).catch((e) => console.warn(e));
+(async () => { try { await Promise.all(['500 30px', '700 36px', '800 32px'].map((f) => document.fonts.load(f + ' Montserrat'))).catch(() => {}); const px = Math.min(1920, Math.max(960, innerWidth * Math.min(2, devicePixelRatio || 1))); await W.play.init(px / 1920); await Promise.race([sound, new Promise((r) => setTimeout(r, 12000))]); ready = true; draw(); $('cover').disabled = false; $('cover').innerHTML = '<span>' + svg(I.play) + '</span>'; } catch (e) { console.error(e); $('cover').innerHTML = '<em>This guide needs a browser with 3D graphics (WebGL) turned on</em>'; } })();
+</script>
+</body>
+</html>
